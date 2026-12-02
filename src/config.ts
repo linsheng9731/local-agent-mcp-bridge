@@ -10,6 +10,7 @@ export interface BridgeConfig {
   t3codeToken: string;
   t3codeClaudeModel: string;
   t3codeCodexModel: string;
+  t3codeKiroModel: string;
   devinApiKey: string;
   devinApiBaseUrl: string;
   taskStorePath: string;
@@ -46,6 +47,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): BridgeConfig {
   const t3codeToken = env.T3CODE_TOKEN?.trim() || "";
   const t3codeClaudeModel = env.T3CODE_CLAUDE_MODEL?.trim() || "claude-sonnet-4-6";
   const t3codeCodexModel = env.T3CODE_CODEX_MODEL?.trim() || "gpt-5.3-codex";
+  const t3codeKiroModel = env.T3CODE_KIRO_MODEL?.trim() || "default";
 
   const devinApiKey = env.DEVIN_API_KEY?.trim() || "";
   const devinApiBaseUrl = (env.DEVIN_API_BASE_URL?.trim() || "https://api.devin.ai").replace(
@@ -64,6 +66,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): BridgeConfig {
     t3codeToken,
     t3codeClaudeModel,
     t3codeCodexModel,
+    t3codeKiroModel,
     devinApiKey,
     devinApiBaseUrl,
     taskStorePath,

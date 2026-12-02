@@ -178,6 +178,7 @@ async function runMockE2E() {
           providers: [
             { instanceId: "claudeAgent", status: "ready", models: [{ slug: "claude-sonnet-4-6", isDefault: true }] },
             { instanceId: "codex", status: "ready", models: [{ slug: "gpt-5.3-codex", isDefault: true }] },
+            { instanceId: "kiro", status: "ready", models: [{ slug: "default", isDefault: true }] },
           ],
         };
       } else if (msg.tag === "orchestration.launchThread") {
@@ -371,6 +372,25 @@ async function runMockE2E() {
     assert.equal(codexStop.status, "stopped");
     logStep("Codex flow", "Spawn -> follow-up message -> stop verified");
 
+    // Scenario D2: Kiro task -> stop
+    const kiroTask = await parseToolJson(
+      await client.callTool({
+        name: "spawn_agent_task",
+        arguments: {
+          agent: "kiro",
+          workspace: repoDir,
+          prompt: "Inspect app.ts with Kiro",
+          auto_approve: false,
+        },
+      }),
+    );
+    assert.equal(kiroTask.agent, "kiro");
+    const kiroStop = await parseToolJson(
+      await client.callTool({ name: "stop_task", arguments: { task_id: kiroTask.task_id } }),
+    );
+    assert.equal(kiroStop.status, "stopped");
+    logStep("Kiro flow", "Spawn -> stop verified");
+
     // Scenario E: Devin session -> status -> stop
     const devinTask = await parseToolJson(
       await client.callTool({
@@ -464,6 +484,26 @@ async function runLiveE2E() {
         await client.callTool({ name: "get_task_status", arguments: { task_id: task.task_id } }),
       );
       logStep("Live Codex status", JSON.stringify({ status: status.status, ui_url: status.ui_url }));
+    }
+
+    if (runAll || args.has("--kiro")) {
+      assert.ok(workspace, "WORKSPACE env var is required for --kiro");
+      const task = await parseToolJson(
+        await client.callTool({
+          name: "spawn_agent_task",
+          arguments: {
+            agent: "kiro",
+            workspace,
+            prompt: "Briefly summarize the repository structure.",
+            auto_approve: false,
+          },
+        }),
+      );
+      logStep("Live Kiro spawn", JSON.stringify(task));
+      const status = await parseToolJson(
+        await client.callTool({ name: "get_task_status", arguments: { task_id: task.task_id } }),
+      );
+      logStep("Live Kiro status", JSON.stringify({ status: status.status, ui_url: status.ui_url }));
     }
 
     if (runAll || args.has("--devin")) {

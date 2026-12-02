@@ -2,7 +2,7 @@
 
 轻量级、零侵入的 **Sidecar MCP Server（Streamable HTTP）**，运行在本地 Mac 上，为远程主控 Agent 提供统一调度入口：
 
-- **本地 Claude Code / Codex**：通过本地 **T3 Code** 的 HTTP + WebSocket Effect-RPC JSON 接口驱动，无需修改 T3 Code 核心源码。
+- **本地 Claude Code / Codex / Kiro**：通过本地 **T3 Code** 的 HTTP + WebSocket Effect-RPC JSON 接口驱动，无需修改 T3 Code 核心源码。
 - **云端 Devin**：直接通过 Devin Cloud REST API (`/v1/sessions`) 驱动。
 
 ## 架构概览
@@ -17,7 +17,8 @@
       ├── 异步任务映射持久化 (data/tasks.json)
       ├── T3CodeAdapter ──► 本地 T3 Code (:3773, HTTP + WS Effect-RPC v2)
       │                        ├── claude (claudeAgent)
-      │                        └── codex  (codex)
+      │                        ├── codex  (codex)
+      │                        └── kiro   (kiro)
       └── DevinAdapter  ──► Devin Cloud API (https://api.devin.ai/v1)
 ```
 
@@ -60,6 +61,7 @@ T3CODE_BASE_URL=http://127.0.0.1:3773
 T3CODE_TOKEN=paste-t3-session-token-here
 T3CODE_CLAUDE_MODEL=claude-sonnet-4-6
 T3CODE_CODEX_MODEL=gpt-5.3-codex
+T3CODE_KIRO_MODEL=default
 
 DEVIN_API_KEY=paste-devin-api-key-here
 DEVIN_API_BASE_URL=https://api.devin.ai
@@ -92,7 +94,7 @@ curl http://127.0.0.1:3847/health
 | Tool | 参数 | 说明 |
 | :--- | :--- | :--- |
 | `list_workspaces` | 无 | 返回 `ALLOWED_WORKSPACES` 白名单内的本地 Git 仓库、当前分支及工作区脏状态 |
-| `spawn_agent_task` | `agent` (`claude` \| `codex` \| `devin`), `workspace`, `prompt`, `auto_approve?` | 异步派发任务，立即返回 `{ task_id, agent, status: "running", ui_url? }` |
+| `spawn_agent_task` | `agent` (`claude` \| `codex` \| `kiro` \| `devin`), `workspace`, `prompt`, `auto_approve?` | 异步派发任务，立即返回 `{ task_id, agent, status: "running", ui_url? }` |
 | `get_task_status` | `task_id`, `tail_lines?` (默认 50) | 返回统一状态 `running \| waiting_approval \| completed \| failed \| stopped`、最新输出摘要与待审批详情 |
 | `send_task_message` | `task_id`, `message` | 向运行中或等待中的任务追加指令（Follow-up / Steer） |
 | `approve_or_reject` | `task_id`, `action` (`approve` \| `reject`), `reason?` | 放行或拒绝处于 `waiting_approval` 状态的审批请求 |

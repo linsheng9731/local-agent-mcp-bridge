@@ -25,6 +25,7 @@ export interface T3CodeAdapterOptions {
   token: string;
   claudeModel: string;
   codexModel: string;
+  kiroModel?: string;
   requestTimeoutMs?: number;
 }
 
@@ -97,6 +98,7 @@ const STOPPED_RUN_STATUSES = new Set(["interrupted", "cancelled", "rolled_back"]
 function mapAgentToInstanceId(agent: AgentType): string {
   if (agent === "claude") return "claudeAgent";
   if (agent === "codex") return "codex";
+  if (agent === "kiro") return "kiro";
   throw new Error(`T3CodeAdapter does not support agent "${agent}".`);
 }
 
@@ -234,11 +236,12 @@ async function readLocalGitDiff(workspaceDir: string): Promise<{
 
 export class T3CodeAdapter implements AgentAdapter {
   readonly id = "t3code" as const;
-  readonly supportedAgents = ["claude", "codex"] as const;
+  readonly supportedAgents = ["claude", "codex", "kiro"] as const;
 
   private readonly client: T3CodeClient;
   private readonly claudeModel: string;
   private readonly codexModel: string;
+  private readonly kiroModel: string;
 
   constructor(options: T3CodeAdapterOptions) {
     this.client = new T3CodeClient({
@@ -250,6 +253,7 @@ export class T3CodeAdapter implements AgentAdapter {
     });
     this.claudeModel = options.claudeModel;
     this.codexModel = options.codexModel;
+    this.kiroModel = options.kiroModel || "default";
   }
 
   close(): void {
@@ -260,7 +264,8 @@ export class T3CodeAdapter implements AgentAdapter {
     agent: AgentType,
   ): Promise<{ instanceId: string; model: string }> {
     const instanceId = mapAgentToInstanceId(agent);
-    const fallbackModel = agent === "codex" ? this.codexModel : this.claudeModel;
+    const fallbackModel =
+      agent === "codex" ? this.codexModel : agent === "kiro" ? this.kiroModel : this.claudeModel;
 
     try {
       const config = await this.client.rpc<{ providers?: T3ProviderConfig[] }>(

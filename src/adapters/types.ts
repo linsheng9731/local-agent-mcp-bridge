@@ -1,4 +1,4 @@
-export type AgentType = "claude" | "codex" | "devin";
+export type AgentType = "claude" | "codex" | "kiro" | "devin";
 
 export type AdapterId = "t3code" | "devin";
 

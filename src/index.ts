@@ -21,9 +21,10 @@ function main() {
       token: config.t3codeToken,
       claudeModel: config.t3codeClaudeModel,
       codexModel: config.t3codeCodexModel,
+      kiroModel: config.t3codeKiroModel,
     });
     adapters.register(t3codeAdapter);
-    activeAdapters.push("t3code(claude,codex)");
+    activeAdapters.push("t3code(claude,codex,kiro)");
   }
 
   if (config.devinApiKey) {

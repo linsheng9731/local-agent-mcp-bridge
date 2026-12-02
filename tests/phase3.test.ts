@@ -287,6 +287,11 @@ describe("Phase 3: T3CodeAdapter and DevinAdapter", () => {
                 status: "ready",
                 models: [{ slug: "gpt-5.3-codex", isDefault: true }],
               },
+              {
+                instanceId: "kiro",
+                status: "ready",
+                models: [{ slug: "default", isDefault: true }],
+              },
             ],
           };
         } else if (msg.tag === "orchestration.launchThread") {
@@ -421,5 +426,18 @@ describe("Phase 3: T3CodeAdapter and DevinAdapter", () => {
       ok: true,
       status: "stopped",
     });
+
+    // 7. Spawn Kiro task
+    const spawnKiro = await client.callTool({
+      name: "spawn_agent_task",
+      arguments: { agent: "kiro", workspace: repoDir, prompt: "Refactor helper", auto_approve: false },
+    });
+    const kiroTask = JSON.parse((spawnKiro.content as Array<{ text: string }>)[0]!.text);
+    expect(kiroTask).toMatchObject({ task_id: "thread-3", agent: "kiro", status: "running" });
+    expect(launchedCalls[2].modelSelection).toEqual({
+      instanceId: "kiro",
+      model: "default",
+    });
+    expect(launchedCalls[2].runtimeMode).toBe("approval-required");
   });
 });

@@ -48,7 +48,7 @@ export function createBridgeMcpServer(deps: McpServerDependencies): McpServer {
     "spawn_agent_task",
     "Create a new agent session/thread and dispatch a task asynchronously, returning task_id immediately.",
     {
-      agent: z.enum(["claude", "codex", "devin"]),
+      agent: z.enum(["claude", "codex", "kiro", "devin"]),
       workspace: z.string().min(1),
       prompt: z.string().min(1),
       auto_approve: z.boolean().optional().default(false),
