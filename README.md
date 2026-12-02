@@ -31,8 +31,30 @@
 ### 1. 环境准备
 
 - Node.js >= 20
-- 本地运行中的 [T3 Code](https://github.com/pingdotgg/t3code)（默认监听 `http://127.0.0.1:3773`），并已配置 Claude Code / Codex CLI
+- 本地运行中的 [T3 Code](https://github.com/pingdotgg/t3code)（默认监听 `http://127.0.0.1:3773`），并已配置 Claude Code / Codex / Kiro CLI
 - （可选）Devin API Key
+
+#### （可选）配置 Kiro CLI
+
+如需通过 `spawn_agent_task(agent: "kiro")` 调度本地 Kiro：
+
+1. 安装或升级 `kiro-cli`（T3 Code 要求版本 `>= 2.27.0`）：
+   ```bash
+   curl -fsSL https://cli.kiro.dev/install | bash
+   kiro-cli --version
+   ```
+2. 登录并验证账号与可用模型列表：
+   ```bash
+   kiro-cli login
+   kiro-cli whoami
+   kiro-cli chat --list-models --format json
+   ```
+3. 重启 T3 Code 服务（让 T3 Code 重新探测 `kiro` provider 为 `ready`），在 `.env` 中保持 `T3CODE_KIRO_MODEL=default`（或指定具体模型名）即可。
+4. 可用 `--live --kiro` 验证连通性：
+   ```bash
+   BRIDGE_URL=http://127.0.0.1:3847 MCP_AUTH_TOKEN=<YOUR_MCP_AUTH_TOKEN> WORKSPACE=/Users/you/code/repo1 \
+     node scripts/e2e-test.mjs --live --kiro
+   ```
 
 ### 2. 签发 T3 Code 无头 Bearer Token
 
